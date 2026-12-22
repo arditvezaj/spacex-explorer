@@ -1,5 +1,7 @@
 # SpaceX Explorer
 
+[![CI](https://github.com/arditvezaj/spacex-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/arditvezaj/spacex-explorer/actions/workflows/ci.yml)
+
 A production-quality SpaceX mission browser built with Next.js 16 App Router, React 19, TypeScript, TanStack React Query v5, and Tailwind CSS v4.
 
 ---
