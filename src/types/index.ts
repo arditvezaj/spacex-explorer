@@ -100,16 +100,6 @@ export interface LaunchFilters {
   dateTo?: string;
 }
 
-export interface LaunchQueryParams {
-  query: Record<string, unknown>;
-  options: {
-    sort?: Record<string, "asc" | "desc">;
-    select?: string[];
-    page: number;
-    limit: number;
-  };
-}
-
 export interface LaunchQueryResponse {
   docs: LaunchRaw[];
   totalDocs: number;

@@ -8,20 +8,12 @@ A production-quality SpaceX mission browser built with Next.js 16 App Router, Re
 
 ## Getting started
 
-### Environment setup
-
-Create a `.env` file in the project root with the following content:
-
-```env
-NEXT_PUBLIC_SPACEX_API_URL="https://api.spacexdata.com/v4"
-```
-
 ### Install and run
 
 ```bash
 pnpm install
 pnpm dev       # http://localhost:3000
-pnpm build     # production build + ISR pre-render
+pnpm build     # production build, newest launches pre-rendered
 pnpm lint
 ```
 
@@ -31,19 +23,17 @@ pnpm lint
 
 ### App Router
 
-All pages use the Next.js 16 App Router. The launch list (`/`) is a thin Server Component shell that renders a `"use client"` page component. The detail page (`/launches/[id]`) is a full Server Component that fetches launch + rocket + launchpad in parallel on the server and passes data down to a client component for interactivity (favorites, image gallery).
+All pages use the Next.js 16 App Router. The launch list (`/`) is a thin Server Component shell that renders a `"use client"` page component. The detail page (`/launches/[id]`) is a full Server Component that reads launch, rocket and launch pad on the server and passes data down to a client component for interactivity (favorites, image gallery).
 
-### Data fetching
+### Data
 
-**List page** — `useInfiniteQuery` (`useLaunches`) posts to `POST /launches/query` with MongoDB-style filters. Pages are 20 items. The query key includes the full filter object so changing any filter (search, status, sort) triggers a fresh fetch with automatic cache de-duplication across identical queries.
+The launches come from the community [SpaceX API](https://github.com/r-spacex/SpaceX-API), which is archived and no longer online. The app serves a [saved copy](src/data/README.md) of it: 205 launches from 2006 to 2022. `lib/launchData.ts` searches, filters and sorts on the server, and the route handlers under `/api` give the client 20 launches at a time.
 
-**Detail page** — ISR (`revalidate: 3600`). Top 20 recent launches are pre-rendered at build time via `generateStaticParams`. All other detail pages are rendered on first request and cached for one hour. `useLaunch` is called client-side with `initialData` from the server so background revalidation works without a loading flash.
+**List page** — `useInfiniteQuery` (`useLaunches`) asks `GET /api/launches`. The query key includes the full filter object, so changing any filter (search, status, sort) triggers a fresh fetch with automatic cache de-duplication across identical queries.
 
-**Favorites page** — `useQueries` fetches all favorited launches in parallel. Launches already visited via the detail page come from the React Query cache instantly.
+**Detail page** — The 20 newest launches are pre-rendered at build time via `generateStaticParams`. The others are rendered on their first visit and kept.
 
-### React Query + ISR tradeoffs
-
-ISR guarantees fast cold loads and SEO for detail pages at the cost of staleness up to 1 hour. React Query's `staleTime` on the client bridges the gap — data is considered fresh for 5 minutes after a visit, then revalidated in the background. The list page skips ISR entirely because filters make caching impractical; instead, `staleTime: 0` keeps the list always fresh.
+**Favorites page** — `useQueries` fetches all favorited launches in parallel. Launches already loaded come from the React Query cache instantly.
 
 ### Pagination strategy
 
