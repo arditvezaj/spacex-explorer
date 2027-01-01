@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { format, parseISO } from "date-fns";
 import {
   ArrowLeft,
   ExternalLink,
@@ -16,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { ImageGallery } from "./ImageGallery";
 import { useFavorites } from "@/hooks/useFavorites";
+import { formatLaunchTime } from "@/lib/dates";
 import type { Launch, Rocket, Launchpad } from "@/types";
 
 interface LaunchDetailClientProps {
@@ -43,10 +43,7 @@ export const LaunchDetailClient = ({
 
   const photo = launch.links.flickr.original[0];
 
-  const formattedDate = format(
-    parseISO(launch.date_utc),
-    "MMMM d, yyyy 'at' HH:mm 'UTC'",
-  );
+  const formattedDate = formatLaunchTime(launch.date_utc);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
@@ -213,7 +210,7 @@ export const LaunchDetailClient = ({
             {rocket.mass.kg !== null && (
               <>
                 <dt className="text-space-muted">Mass</dt>
-                <dd className="text-space-silver">{rocket.mass.kg.toLocaleString()} kg</dd>
+                <dd className="text-space-silver">{rocket.mass.kg.toLocaleString("en-US")} kg</dd>
               </>
             )}
           </dl>
