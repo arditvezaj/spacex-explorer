@@ -3,8 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Heart } from "lucide-react";
-import { format, parseISO } from "date-fns";
 import { Badge } from "@/components/ui/Badge";
+import { formatLaunchDate } from "@/lib/dates";
 import type { LaunchRaw } from "@/types";
 
 interface LaunchCardProps {
@@ -36,7 +36,7 @@ export const LaunchCard = ({
   onFavoriteToggle,
   style,
 }: LaunchCardProps) => {
-  const formattedDate = format(parseISO(launch.date_utc), "MMM d, yyyy");
+  const formattedDate = formatLaunchDate(launch.date_utc);
   const photo = launch.links.flickr.original[0];
 
   return (
