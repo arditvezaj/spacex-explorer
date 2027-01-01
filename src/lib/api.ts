@@ -1,83 +1,28 @@
 import type {
-  Launch,
-  LaunchQueryParams,
+  LaunchFilters,
   LaunchQueryResponse,
   LaunchRaw,
   Launchpad,
   Rocket,
 } from "@/types";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_SPACEX_API_URL || "https://api.spacexdata.com/v4";
+const getJson = async <T>(path: string): Promise<T> => {
+  const res = await fetch(`/api${path}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  return res.json() as Promise<T>;
+};
 
-const fetchWithRetry = async (
-  url: string,
-  init?: RequestInit,
-  retries = 3,
-): Promise<Response> => {
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    const res = await fetch(url, init);
-
-    if (res.ok) return res;
-
-    if (res.status !== 429 && res.status < 500) {
-      throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-    }
-
-    if (attempt === retries) {
-      throw new Error(`HTTP ${res.status} after ${retries} retries`);
-    }
-
-    const delay = Math.min(1000 * 2 ** attempt, 30000);
-    await new Promise((r) => setTimeout(r, delay));
+export const queryLaunches = (filters: LaunchFilters, page: number) => {
+  const params = new URLSearchParams({ page: String(page) });
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.set(key, value);
   }
-
-  throw new Error("Unexpected retry loop exit");
+  return getJson<LaunchQueryResponse>(`/launches?${params}`);
 };
 
-export const queryLaunches = async (
-  params: LaunchQueryParams,
-  signal?: AbortSignal,
-): Promise<LaunchQueryResponse> => {
-  const res = await fetchWithRetry(`${BASE_URL}/launches/query`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-    signal,
-    next: { revalidate: 60 },
-  });
-  return res.json() as Promise<LaunchQueryResponse>;
-};
+export const getLaunch = (id: string) => getJson<LaunchRaw>(`/launches/${id}`);
 
-export const getLaunch = async (id: string): Promise<LaunchRaw> => {
-  const res = await fetchWithRetry(`${BASE_URL}/launches/${id}`, {
-    next: { revalidate: 3600 },
-  });
-  return res.json() as Promise<LaunchRaw>;
-};
+export const getRocket = (id: string) => getJson<Rocket>(`/rockets/${id}`);
 
-export const getLaunchPopulated = async (id: string): Promise<Launch> => {
-  const res = await fetchWithRetry(`${BASE_URL}/launches/${id}`, {
-    next: { revalidate: 3600 },
-  });
-  const launch = (await res.json()) as LaunchRaw;
-  const [rocket, launchpad] = await Promise.all([
-    getRocket(launch.rocket),
-    getLaunchpad(launch.launchpad),
-  ]);
-  return { ...launch, rocket, launchpad };
-};
-
-export const getRocket = async (id: string): Promise<Rocket> => {
-  const res = await fetchWithRetry(`${BASE_URL}/rockets/${id}`, {
-    next: { revalidate: 86400 },
-  });
-  return res.json() as Promise<Rocket>;
-};
-
-export const getLaunchpad = async (id: string): Promise<Launchpad> => {
-  const res = await fetchWithRetry(`${BASE_URL}/launchpads/${id}`, {
-    next: { revalidate: 86400 },
-  });
-  return res.json() as Promise<Launchpad>;
-};
+export const getLaunchpad = (id: string) =>
+  getJson<Launchpad>(`/launchpads/${id}`);

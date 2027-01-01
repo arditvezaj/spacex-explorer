@@ -37,6 +37,7 @@ export const LaunchCard = ({
   style,
 }: LaunchCardProps) => {
   const formattedDate = format(parseISO(launch.date_utc), "MMM d, yyyy");
+  const photo = launch.links.flickr.original[0];
 
   return (
     <div style={style}>
@@ -45,12 +46,12 @@ export const LaunchCard = ({
         className="group flex items-center gap-4 rounded-lg border border-space-blue/30 bg-space-dark p-2.5 transition-colors hover:border-space-accent/60 hover:bg-space-blue/10"
       >
         <div className="relative h-16 w-16 shrink-0">
-          {launch.links?.patch?.small ? (
+          {photo ? (
             <Image
-              src={launch.links.patch.small}
-              alt={`${launch.name} mission patch`}
+              src={photo}
+              alt=""
               fill
-              className="object-contain"
+              className="rounded object-cover"
               sizes="64px"
             />
           ) : (

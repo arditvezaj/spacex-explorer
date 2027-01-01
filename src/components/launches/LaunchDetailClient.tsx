@@ -41,6 +41,8 @@ export const LaunchDetailClient = ({
   const { isFavorite, toggleFavorite } = useFavorites();
   const favorited = isFavorite(launch.id);
 
+  const photo = launch.links.flickr.original[0];
+
   const formattedDate = format(
     parseISO(launch.date_utc),
     "MMMM d, yyyy 'at' HH:mm 'UTC'",
@@ -58,12 +60,12 @@ export const LaunchDetailClient = ({
 
       <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-start">
         <div className="relative h-36 w-36 shrink-0 self-center sm:self-start">
-          {launch.links?.patch?.large ? (
+          {photo ? (
             <Image
-              src={launch.links.patch.large}
-              alt={`${launch.name} mission patch`}
+              src={photo}
+              alt=""
               fill
-              className="object-contain"
+              className="rounded-lg object-cover"
               sizes="144px"
               priority
             />

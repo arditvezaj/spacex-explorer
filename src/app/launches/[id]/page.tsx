@@ -1,48 +1,22 @@
 import { notFound } from "next/navigation";
-import { getLaunchPopulated, queryLaunches } from "@/lib/api";
+import { findLaunchPopulated, searchLaunches } from "@/lib/launchData";
 import { LaunchDetailClient } from "@/components/launches/LaunchDetailClient";
 
-export const revalidate = 3600;
-
-const BUILD_QUERY_TIMEOUT_MS = 10_000;
-
-// Prerendering is an optimisation: if the API is down, skip it instead of
-// failing the build. Launch pages are then rendered on their first visit.
-export const generateStaticParams = async () => {
-  try {
-    const res = await queryLaunches(
-      {
-        query: {},
-        options: {
-          sort: { date_utc: "desc" },
-          select: ["id"],
-          page: 1,
-          limit: 20,
-        },
-      },
-      AbortSignal.timeout(BUILD_QUERY_TIMEOUT_MS),
-    );
-    return res.docs.map((l) => ({ id: l.id }));
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    console.warn(`Skipping launch prerendering, SpaceX API unavailable: ${reason}`);
-    return [];
-  }
-};
+/** The newest launches are built ahead, the others on their first visit. */
+export const generateStaticParams = () =>
+  searchLaunches(
+    { upcoming: "all", success: "all", search: "", sortField: "date_utc", sortDir: "desc" },
+    1,
+    20,
+  ).docs.map(({ id }) => ({ id }));
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
 const LaunchDetailPage = async ({ params }: Props) => {
-  const { id } = await params;
-
-  let launch;
-  try {
-    launch = await getLaunchPopulated(id);
-  } catch {
-    notFound();
-  }
+  const launch = findLaunchPopulated((await params).id);
+  if (!launch) notFound();
 
   return (
     <LaunchDetailClient
