@@ -7,7 +7,8 @@ import type {
   Rocket,
 } from "@/types";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SPACEX_API_URL;
+const BASE_URL =
+  process.env.NEXT_PUBLIC_SPACEX_API_URL || "https://api.spacexdata.com/v4";
 
 const fetchWithRetry = async (
   url: string,
@@ -36,11 +37,13 @@ const fetchWithRetry = async (
 
 export const queryLaunches = async (
   params: LaunchQueryParams,
+  signal?: AbortSignal,
 ): Promise<LaunchQueryResponse> => {
   const res = await fetchWithRetry(`${BASE_URL}/launches/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(params),
+    signal,
     next: { revalidate: 60 },
   });
   return res.json() as Promise<LaunchQueryResponse>;
